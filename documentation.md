@@ -71,6 +71,12 @@ Both EC2 instances were deployed inside the same AWS VPC so Jenkins can submit a
 
 > **Note:** Observed IPs (`44.200.155.26` and `172.31.18.172`) are from the completed lab session. Always verify your current EC2 console IP addresses before reusing these values.
 
+![AWS EC2 Console — Jenkins Instance Summary](./screenshots/01-ec2-jenkins-instance.jpg)
+*Figure 2.1: AWS EC2 Console — Jenkins instance summary (Public IP: `44.200.155.26`)*
+
+![AWS EC2 Console — SonarQube Instance Summary](./screenshots/02-ec2-sonarqube-instance.jpg)
+*Figure 2.2: AWS EC2 Console — SonarQube instance summary (Private IP: `172.31.18.172`)*
+
 ---
 
 ## 3. AWS Security Group Configuration
@@ -148,6 +154,9 @@ ls -la /opt/sonarqube
 # bin/  conf/  data/  elasticsearch/  extensions/  jres/  lib/  licenses/  logs/  security/  temp/  web/
 ```
 
+![SonarQube EC2 Verification](./screenshots/03-sonarqube-env-limits.jpg)
+*Figure 4.1: SonarQube EC2 verification — Java 21, `sysctl`/limits configuration, and `/opt/sonarqube` ownership*
+
 ---
 
 ## 5. Install & Configure PostgreSQL
@@ -180,6 +189,9 @@ Verify the role and database:
 ```bash
 sudo -u postgres psql -c "\du sonar" -c "\l sonarqube"
 ```
+
+![PostgreSQL 16 Verification](./screenshots/04-postgresql-setup.jpg)
+*Figure 5.1: PostgreSQL 16 service status, cluster `main` (port `5432`), `sonar` role, and `sonarqube` UTF-8 database*
 
 ### 5.3 Configure `/opt/sonarqube/conf/sonar.properties`
 
@@ -245,6 +257,9 @@ curl -I http://localhost:9000
 # Expected: HTTP/1.1 200
 ```
 
+![SonarQube systemd Service & HTTP 200 Verification](./screenshots/05-sonarqube-service-status.jpg)
+*Figure 6.1: `sonarqube.service` active, startup logs (`SonarQube is operational`), port `9000`, and `HTTP/1.1 200`*
+
 ### 6.3 Access the SonarQube Dashboard
 
 Open `http://<SONARQUBE_PUBLIC_IP>:9000` in your browser and sign in. Confirm the default administrator password has been changed to a strong, unique password before leaving the server exposed.
@@ -278,6 +293,9 @@ ss -lntp | grep 8080
 curl -I http://localhost:8080
 ```
 
+![Jenkins EC2 Verification](./screenshots/06-jenkins-service-status.jpg)
+*Figure 7.1: Jenkins EC2 verification — Java 21, apt repository, `jenkins.service` active, and port `8080`*
+
 ### 7.2 Retrieve the Initial Admin Password
 
 Open `http://<JENKINS_PUBLIC_IP>:8080` in your browser (lab example: `http://44.200.155.26:8080`). On the Jenkins EC2 instance, run:
@@ -285,6 +303,9 @@ Open `http://<JENKINS_PUBLIC_IP>:8080` in your browser (lab example: `http://44.
 ```bash
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 ```
+
+![Jenkins Initial Admin Password Command](./screenshots/07-jenkins-initial-password-cmd.png)
+*Figure 7.2: Retrieving the Jenkins Initial Admin Password (password value omitted for security)*
 
 Paste the displayed one-time password into **Unlock Jenkins** and click **Continue**.
 
@@ -311,6 +332,9 @@ Click **Save and Continue**, confirm the Jenkins URL on **Instance Configuration
 ### 7.5 Sign In & Core Plugins Used
 
 Sign in at `http://<JENKINS_PUBLIC_IP>:8080` and confirm `Manage Jenkins` is accessible.
+
+![Jenkins Sign-In Screen](./screenshots/08-jenkins-signin.jpg)
+*Figure 7.3: Jenkins Sign-In screen at `http://<JENKINS_PUBLIC_IP>:8080`*
 
 | Tool / Plugin | Purpose |
 | :--- | :--- |
@@ -379,6 +403,9 @@ sonarqube-jenkins-demo/
 ├── sonar-project.properties
 └── README.md
 ```
+
+![GitHub Sample Repository](./screenshots/09-github-sample-repo.png)
+*Figure 9.1: GitHub repository `sonarqube-jenkins-demo` containing `README.md`, `app.js`, and `sonar-project.properties`*
 
 ### 9.1 `app.js`
 
@@ -495,6 +522,9 @@ pipeline {
 | **Low / Medium / High / Blocker Issues** | `0` | No higher-severity issues detected |
 | **Coverage / Duplications / LOC** | `0.0%` / `0.0%` / `10 lines` | 0% coverage expected without a test coverage report |
 
+![SonarQube Dashboard Quality Gate Passed](./screenshots/10-sonarqube-dashboard-passed.jpg)
+*Figure 11.1: SonarQube dashboard — `SonarQube Jenkins Demo` Passed (`A`/`A`/`A` ratings, `10` lines of code)*
+
 ### 11.2 Configure the SonarQube Webhook
 
 Navigate to **SonarQube → Administration → Configuration → Webhooks → Create Webhook**:
@@ -504,6 +534,9 @@ Navigate to **SonarQube → Administration → Configuration → Webhooks → Cr
 | **Name** | `Jenkins` | Descriptive webhook label |
 | **URL** | `http://<JENKINS_REACHABLE_IP>:8080/sonarqube-webhook/` | **Trailing `/` is strictly required** (lab used `44.200.155.26`) |
 | **Secret** | Left empty for basic lab | Add a shared secret, private VPC URL, and HTTPS in production |
+
+![SonarQube Webhook Configuration](./screenshots/11-sonarqube-webhook.jpg)
+*Figure 11.2: SonarQube Webhook configuration pointing to `http://44.200.155.26:8080/sonarqube-webhook/`*
 
 ### 11.3 How the Webhook Flow Works
 
@@ -575,6 +608,9 @@ pipeline {
 | **Last Failed Build** | Build `#1` (invalid declarative `sonarScanner` tool syntax) |
 | **Last / Stable / Successful / Completed** | Build `#2` — **Successful** |
 | **SonarQube Quality Gate Widget** | `SonarQube Jenkins Demo: Passed` \| `server-side processing: Success` |
+
+![Jenkins SonarQube-Pipeline Build #2 Passed](./screenshots/12-jenkins-pipeline-build2-passed.jpg)
+*Figure 12.1: Jenkins `SonarQube-Pipeline` status — Build `#2` Successful and SonarQube Quality Gate Passed*
 
 ---
 

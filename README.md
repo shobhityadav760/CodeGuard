@@ -69,6 +69,10 @@ For full step-by-step commands, configurations, observed results, and troublesho
   - **Security / Reliability / Maintainability:** `A` / `A` / `A`
   - **Coverage / Duplications / LOC:** `0.0%` / `0.0%` / `10 lines` (0% expected without unit test coverage reporting)
 
+![SonarQube Quality Gate Passed](./screenshots/10-sonarqube-dashboard-passed.jpg)
+
+![Jenkins Pipeline Build #2 Passed](./screenshots/12-jenkins-pipeline-build2-passed.jpg)
+
 ---
 
 ## Repository Contents
@@ -76,7 +80,8 @@ For full step-by-step commands, configurations, observed results, and troublesho
 ```text
 .
 ├── README.md           # Project overview and quick reference
-└── documentation.md    # Complete end-to-end setup, pipeline, webhook & troubleshooting guide
+├── documentation.md    # Complete end-to-end setup, pipeline, webhook & troubleshooting guide
+└── screenshots/        # 12 verification, AWS EC2, SonarQube, and Jenkins screenshots
 ```
 
 *(Target scanned sample repository: [shobhityadav760/sonarqube-jenkins-demo](https://github.com/shobhityadav760/sonarqube-jenkins-demo))*
